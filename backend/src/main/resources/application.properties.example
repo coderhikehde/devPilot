@@ -1,0 +1,49 @@
+spring.application.name=backend
+server.port=8080
+
+# --- Database ---
+spring.datasource.url=jdbc:postgresql://localhost:5433/devpilot
+spring.datasource.username=postgres
+spring.datasource.password=postgres
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.open-in-view=false
+
+# --- GitHub OAuth (https://github.com/settings/developers) ---
+# Callback URL: http://localhost:8080/login/oauth2/code/github
+spring.security.oauth2.client.registration.github.client-id=${GITHUB_CLIENT_ID:changeme}
+spring.security.oauth2.client.registration.github.client-secret=${GITHUB_CLIENT_SECRET:changeme}
+spring.security.oauth2.client.registration.github.scope=read:user,repo
+spring.security.oauth2.client.provider.github.authorization-uri=https://github.com/login/oauth/authorize
+spring.security.oauth2.client.provider.github.token-uri=https://github.com/login/oauth/access_token
+spring.security.oauth2.client.provider.github.user-info-uri=https://api.github.com/user
+spring.security.oauth2.client.provider.github.user-name-attribute=id
+
+# --- Google Gemini ---
+spring.ai.google.genai.api-key=${GOOGLE_API_KEY:changeme}
+spring.ai.google.genai.chat.model=gemini-2.5-flash
+app.embedding.model=gemini-embedding-001
+app.embedding.dimensions=1536
+app.embedding.retries=3
+
+# --- Vector store ---
+spring.ai.vectorstore.pgvector.initialize-schema=true
+spring.ai.vectorstore.pgvector.index-type=HNSW
+spring.ai.vectorstore.pgvector.distance-type=COSINE_DISTANCE
+spring.ai.vectorstore.pgvector.dimensions=1536
+
+# --- App ---
+app.frontend-url=http://localhost:3000
+app.cors.allowed-origins=http://localhost:3000
+app.token-encryptor-password=change-me
+app.token-encryptor-salt=5c0744940b5c369b
+
+# --- Indexing performance ---
+app.indexing.fetch-concurrency=6
+app.indexing.embed-concurrency=3
+app.indexing.embed-retries=3
+app.indexing.incremental=true
+app.github.api-delay-ms=50
+
+# --- Sessions ---
+server.servlet.session.cookie.name=DEVPILOT_SESSION
+server.servlet.session.cookie.http-only=true

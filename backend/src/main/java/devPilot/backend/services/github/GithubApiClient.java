@@ -83,7 +83,7 @@ public class GithubApiClient {
         return String.valueOf(content);
     }
     
-    private RestClient client(String accessToken){
+    private synchronized RestClient client(String accessToken){
           return restClientBuilder
                 .baseUrl(API_BASE)
                 .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
