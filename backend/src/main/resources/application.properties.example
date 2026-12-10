@@ -47,3 +47,6 @@ app.github.api-delay-ms=50
 # --- Sessions ---
 server.servlet.session.cookie.name=DEVPILOT_SESSION
 server.servlet.session.cookie.http-only=true
+# Cross-site frontend/backend deployments need same-site=none and secure=true.
+server.servlet.session.cookie.same-site=${SESSION_COOKIE_SAME_SITE:lax}
+server.servlet.session.cookie.secure=${SESSION_COOKIE_SECURE:false}
