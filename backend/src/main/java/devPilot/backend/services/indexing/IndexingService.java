@@ -75,6 +75,10 @@ public class IndexingService {
     @Value("${app.indexing.incremental:true}")
     private boolean incremental;
 
+    /** pgvector table used for the metadata queries. */
+    @Value("${spring.ai.vectorstore.pgvector.table-name:vector_store}")
+    private String vectorTableName;
+
     public Repository startIndexing(UUID repoId, UUID userId) {
         Repository repo = repositoryRepository.findByIdAndUserId(repoId, userId)
                 .orElseThrow(() -> new NotFoundException("Repository not found"));
@@ -348,9 +352,16 @@ public class IndexingService {
         }
     }
 
+    private String vectorTable() {
+        if (!vectorTableName.matches("[A-Za-z0-9_]+")) {
+            throw new IllegalStateException("Invalid pgvector table name: " + vectorTableName);
+        }
+        return vectorTableName;
+    }
+
     private Map<String, String> loadIndexedFileShas(UUID repoId) {
         String sql = "select distinct metadata->>'filePath' as path, metadata->>'fileSha' as sha "
-                + "from vector_store where metadata->>'repoId' = ?";
+                + "from " + vectorTable() + " where metadata->>'repoId' = ?";
         try {
             return jdbcTemplate.query(sql, (ResultSetExtractor<Map<String, String>>) rs -> {
                 Map<String, String> shas = new HashMap<>();
@@ -372,7 +383,7 @@ public class IndexingService {
     private int countStoredChunks(UUID repoId) {
         try {
             Integer count = jdbcTemplate.queryForObject(
-                    "select count(*) from vector_store where metadata->>'repoId' = ?",
+                    "select count(*) from " + vectorTable() + " where metadata->>'repoId' = ?",
                     Integer.class, repoId.toString());
             return count == null ? 0 : count;
         } catch (Exception ex) {

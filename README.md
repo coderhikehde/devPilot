@@ -31,11 +31,11 @@ PostgreSQL + pgvector (:5433 via Docker)
 | Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, shadcn/ui, TanStack Query |
 | Backend | Spring Boot 4, Java 21, Spring AI, Spring Security (OAuth2 client), Spring Data JPA |
 | Database | PostgreSQL 16 + pgvector |
-| AI | Google Gemini (`gemini-2.5-flash`, `gemini-embedding-001`) |
+| AI | Local ONNX embeddings (all-MiniLM-L6-v2) + Google Gemini chat (`gemini-2.5-flash`) |
 
 ## How it works
 
-**Indexing** (`IndexingService`): fetch the repo tree from GitHub, filter to source files, download them in parallel, split them into token-sized chunks (`CodeChunker`), embed the chunks in batches, and store the vectors in pgvector with `repoId`, `filePath`, `language`, `fileSha`, and `chunkIndex` metadata.
+**Indexing** (`IndexingService`): fetch the repo tree from GitHub, filter to source files, download them in parallel, split them into token-sized chunks (`CodeChunker`), embed the chunks locally with an ONNX model (no API quota), and store the vectors in pgvector with `repoId`, `filePath`, `language`, `fileSha`, and `chunkIndex` metadata.
 
 **Chat** (`ChatService` → `CodeContextRetriever` → `ChatStreamHandler`): embed the question, retrieve the top 8 most similar chunks for that repo, build a system + user prompt, stream the model's answer over SSE, and persist the reply with citations.
 

@@ -18,18 +18,20 @@ spring.security.oauth2.client.provider.github.token-uri=https://github.com/login
 spring.security.oauth2.client.provider.github.user-info-uri=https://api.github.com/user
 spring.security.oauth2.client.provider.github.user-name-attribute=id
 
-# --- Google Gemini ---
+# --- Chat model: Google Gemini ---
 spring.ai.google.genai.api-key=${GOOGLE_API_KEY:changeme}
 spring.ai.google.genai.chat.model=gemini-2.5-flash
-app.embedding.model=gemini-embedding-001
-app.embedding.dimensions=1536
-app.embedding.retries=3
+
+# --- Embeddings: local ONNX model (no API quota) ---
+spring.ai.embedding.transformer.onnx.model-uri=https://media.githubusercontent.com/media/spring-projects/spring-ai/main/models/spring-ai-transformers/src/main/resources/onnx/all-MiniLM-L6-v2/model.onnx
+spring.ai.embedding.transformer.tokenizer.uri=https://raw.githubusercontent.com/spring-projects/spring-ai/main/models/spring-ai-transformers/src/main/resources/onnx/all-MiniLM-L6-v2/tokenizer.json
 
 # --- Vector store ---
 spring.ai.vectorstore.pgvector.initialize-schema=true
 spring.ai.vectorstore.pgvector.index-type=HNSW
 spring.ai.vectorstore.pgvector.distance-type=COSINE_DISTANCE
-spring.ai.vectorstore.pgvector.dimensions=1536
+spring.ai.vectorstore.pgvector.dimensions=384
+spring.ai.vectorstore.pgvector.table-name=vector_store_local
 
 # --- App ---
 app.frontend-url=http://localhost:3000
