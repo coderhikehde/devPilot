@@ -1,8 +1,10 @@
 package devPilot.backend.services;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.encrypt.TextEncryptor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,7 +20,6 @@ public class UserService {
     public final UserRepository userRepository;
     public final TextEncryptor tokenEncryptor;
     
-   @Transactional
     public User upsertFromGitHub(Map<String, Object> attributes, String accessToken, String scopes) {
         Long githubId = toLong(attributes.get("id"));
         String login = String.valueOf(attributes.get("login"));
@@ -32,13 +33,41 @@ public class UserService {
         String encryptedToken = tokenEncryptor.encrypt(accessToken);
 
         User user = userRepository.findByGithubId(githubId).orElseGet(User::new);
+        applyProfile(user, githubId, login, name, avatarUrl, encryptedToken, scopes);
+        try {
+            return userRepository.save(user);
+        } catch (DataIntegrityViolationException ex) {
+            // A concurrent OAuth callback inserted the same GitHub user first.
+            // Wait for that transaction to commit, then update the existing row.
+            for (int attempt = 0; attempt < 3; attempt++) {
+                Optional<User> existing = userRepository.findByGithubId(githubId);
+                if (existing.isPresent()) {
+                    User current = existing.get();
+                    applyProfile(current, githubId, login, name, avatarUrl, encryptedToken, scopes);
+                    return userRepository.save(current);
+                }
+                sleep(100L);
+            }
+            throw ex;
+        }
+    }
+
+    private static void applyProfile(User user, Long githubId, String login, String name,
+            String avatarUrl, String encryptedToken, String scopes) {
         user.setGithubId(githubId);
         user.setGithubUsername(login);
         user.setDisplayName(name);
         user.setAvatarUrl(avatarUrl);
         user.setAccessToken(encryptedToken);
         user.setTokenScopes(scopes);
-        return userRepository.save(user);
+    }
+
+    private static void sleep(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+        }
     }
     @Transactional(readOnly = true)
     public User requiredById(UUID id) {
