@@ -13,8 +13,9 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 
 # Local ONNX embedding model, baked in so cold starts don't re-download it.
-ADD https://media.githubusercontent.com/media/spring-projects/spring-ai/main/models/spring-ai-transformers/src/main/resources/onnx/all-MiniLM-L6-v2/model.onnx /models/model.onnx
-ADD https://raw.githubusercontent.com/spring-projects/spring-ai/main/models/spring-ai-transformers/src/main/resources/onnx/all-MiniLM-L6-v2/tokenizer.json /models/tokenizer.json
+# int8-quantized variant keeps the whole process under Render's 512 MB free limit.
+ADD https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/main/onnx/model_quint8_avx2.onnx /models/model.onnx
+ADD https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/main/tokenizer.json /models/tokenizer.json
 
 COPY --from=build /app/target/backend-0.0.1-SNAPSHOT.jar app.jar
 
