@@ -43,6 +43,7 @@ app.token-encryptor-salt=5c0744940b5c369b
 app.indexing.fetch-concurrency=6
 app.indexing.embed-concurrency=3
 app.indexing.embed-retries=3
+app.indexing.vector-batch-size=32
 app.indexing.incremental=true
 app.github.api-delay-ms=50
 

@@ -44,7 +44,6 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 @Slf4j
 public class IndexingService {
-    private static final int VECTOR_BATCH_SIZE = 32;
     private static final int PROGRESS_EVERY_N_FILES = 5;
 
     private final RepositoryRepository repositoryRepository;
@@ -70,6 +69,10 @@ public class IndexingService {
     /** Attempts per embedding batch before the whole indexing run fails. */
     @Value("${app.indexing.embed-retries:3}")
     private int embedRetries;
+
+    /** Chunks per embedding batch. Lower it to reduce peak memory. */
+    @Value("${app.indexing.vector-batch-size:32}")
+    private int vectorBatchSize;
 
     /** When true, unchanged files are skipped on re-index (matched by Git blob SHA). */
     @Value("${app.indexing.incremental:true}")
@@ -166,7 +169,7 @@ public class IndexingService {
                             repoId.toString(), fetched.path(), fetched.content(), fetched.sha());
                     batch.addAll(chunks);
                     totalChunks += chunks.size();
-                    if (batch.size() >= VECTOR_BATCH_SIZE) {
+                    if (batch.size() >= vectorBatchSize) {
                         submitEmbedding(embedPool, pendingEmbeds, new ArrayList<>(batch));
                         batch.clear();
                     }
